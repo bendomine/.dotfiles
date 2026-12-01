@@ -69,10 +69,12 @@ Item {
 		property real anchorAbove: 0
 	}
 
-	// Click-away catcher
+	// Click-away catcher; also takes hover so rows under the menu don't highlight
+	// or grab keyboard focus while it is open.
 	MouseArea {
 		anchors.fill: parent
 		enabled: d.open
+		hoverEnabled: true
 		acceptedButtons: Qt.AllButtons
 		onClicked: root.close()
 	}
@@ -96,6 +98,14 @@ Item {
 		transformOrigin: Item.TopRight
 		Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
 		Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+
+		// A row's TapHandler only grabs passively and accepts the press, so the
+		// click-away MouseArea never sees it and TapHandlers of rows under the menu
+		// would tap too. An exclusive grab here stops delivery to them.
+		TapHandler {
+			acceptedButtons: Qt.AllButtons
+			gesturePolicy: TapHandler.WithinBounds
+		}
 
 		ColumnLayout {
 			id: column

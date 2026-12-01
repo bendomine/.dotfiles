@@ -51,7 +51,7 @@ Rectangle {
 
 	Layout.fillWidth: true
 	implicitWidth: content.implicitWidth + 2 * Theme.spacing
-	implicitHeight: compact ? Theme.rowHeightCompact : Math.max(Theme.rowHeight, content.implicitHeight + 8)
+	implicitHeight: Math.max(compact ? Theme.rowHeightCompact : Theme.rowHeight, content.implicitHeight + 8)
 	radius: Theme.radiusSmall
 	// Base and hover tints share a hue (alpha 0 → alpha n) so the fade never
 	// passes through another colour ("transparent" is transparent black).
