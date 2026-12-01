@@ -267,6 +267,9 @@ in {
 
   # Allow power management
   services.upower.enable = true;
+  # Power profiles (power-saver / balanced / performance); switched from the
+  # Quickshell battery popup (quickshell/status/Battery.qml) or `powerprofilesctl`.
+  services.power-profiles-daemon.enable = true;
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];

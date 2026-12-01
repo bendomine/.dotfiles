@@ -1,15 +1,14 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
 import "../shared"
 import ".."
 
-// System pill (CPU / memory usage) + popup (quickshell:toggle-system) with battery,
+// System pill (CPU / memory usage) + popup (quickshell:toggle-system) with
 // brightness (brightnessctl; h/l = ∓5%), CPU history, memory, CPU temperature and
-// uptime. Pill values refresh every 3 s; while the popup is open everything
-// refreshes every 2 s.
+// uptime. Battery details live in the Battery popup (Battery.qml). Pill values
+// refresh every 3 s; while the popup is open everything refreshes every 2 s.
 StatusBox {
 	id: root
 
@@ -26,11 +25,6 @@ StatusBox {
 	property bool hasBrightness: false
 	property real brightness: 0 // 0..1
 
-	readonly property var battery: UPower.displayDevice
-	readonly property bool hasBattery: battery !== null && (battery.isLaptopBattery || (battery.isPresent && battery.type === UPowerDeviceType.Battery))
-	readonly property bool charging: hasBattery && battery.state === UPowerDeviceState.Charging
-	readonly property bool batteryLow: hasBattery && battery.state === UPowerDeviceState.Discharging && battery.percentage <= 0.15
-
 	function formatDuration(seconds) {
 		const m = Math.floor(seconds / 60);
 		const days = Math.floor(m / 1440);
@@ -44,41 +38,6 @@ StatusBox {
 
 	function formatGiB(kb) {
 		return (kb / 1048576).toFixed(1);
-	}
-
-	function batteryIcon() {
-		const p = battery.percentage;
-		if (charging)
-			return "󰂄";
-		if (p >= 0.95)
-			return "󰁹";
-		if (p >= 0.75)
-			return "󰂁";
-		if (p >= 0.55)
-			return "󰁿";
-		if (p >= 0.35)
-			return "󰁽";
-		if (p >= 0.15)
-			return "󰁻";
-		return "󰂎";
-	}
-
-	function batteryStatus() {
-		switch (battery.state) {
-		case UPowerDeviceState.Charging:
-			return battery.timeToFull > 0 ? "Charging · " + formatDuration(battery.timeToFull) + " to full" : "Charging";
-		case UPowerDeviceState.Discharging:
-			return battery.timeToEmpty > 0 ? "On battery · " + formatDuration(battery.timeToEmpty) + " left" : "On battery";
-		case UPowerDeviceState.FullyCharged:
-			return "Fully charged";
-		case UPowerDeviceState.PendingCharge:
-			return "Plugged in, not charging";
-		case UPowerDeviceState.PendingDischarge:
-			return "Waiting to discharge";
-		case UPowerDeviceState.Empty:
-			return "Empty";
-		}
-		return "Unknown state";
 	}
 
 	function parseStat(text) {
@@ -284,27 +243,6 @@ StatusBox {
 		}
 	}
 
-	// Horizontal fill bar.
-	component Meter: Rectangle {
-		id: meter
-		property real fraction: 0
-		property color barColor: Theme.accent
-		Layout.fillWidth: true
-		Layout.leftMargin: Theme.spacing + 22 + Theme.spacing
-		Layout.rightMargin: Theme.spacing
-		implicitHeight: 6
-		radius: 3
-		color: Theme.surfaceVariant
-		Rectangle {
-			width: parent.width * Math.max(0, Math.min(1, meter.fraction))
-			height: parent.height
-			radius: parent.radius
-			color: meter.barColor
-			Behavior on width { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
-			Behavior on color { ColorAnimation { duration: Theme.animFast } }
-		}
-	}
-
 	BarPopup {
 		id: popup
 		anchorItem: root
@@ -320,61 +258,6 @@ StatusBox {
 			icon: "󰘚"
 			title: "System"
 			subtitle: root.uptime > 0 ? "Up " + root.formatDuration(root.uptime) : ""
-		}
-
-		// ── Battery ──
-		SectionLabel {
-			visible: root.hasBattery
-			text: "Battery"
-		}
-		RowLayout {
-			visible: root.hasBattery
-			Layout.fillWidth: true
-			Layout.leftMargin: Theme.spacing
-			Layout.rightMargin: Theme.spacing
-			spacing: Theme.spacing
-			Glyph {
-				Layout.preferredWidth: 22
-				text: root.hasBattery ? root.batteryIcon() : ""
-				font.pixelSize: Theme.iconSizeLarge
-				color: root.batteryLow ? Theme.urgent : (root.charging ? Theme.success : Theme.foreground)
-			}
-			ColumnLayout {
-				Layout.fillWidth: true
-				spacing: 0
-				StyledText {
-					text: root.hasBattery ? Math.round(root.battery.percentage * 100) + "%" : ""
-					font.pixelSize: Theme.fontSizeLarge
-					font.weight: Font.Bold
-					color: root.batteryLow ? Theme.urgent : Theme.foreground
-				}
-				StyledText {
-					Layout.fillWidth: true
-					text: root.hasBattery ? root.batteryStatus() : ""
-					font.pixelSize: Theme.fontSizeSmall
-					color: Theme.foregroundMuted
-					elide: Text.ElideRight
-				}
-			}
-			RowLayout {
-				visible: root.hasBattery && Math.abs(root.battery.changeRate) >= 0.05
-				spacing: 2
-				Glyph {
-					text: "󱐋"
-					font.pixelSize: Theme.fontSizeSmall + 2
-					color: root.charging ? Theme.success : Theme.foregroundMuted
-				}
-				StyledText {
-					text: root.hasBattery ? Math.abs(root.battery.changeRate).toFixed(1) + " W" : ""
-					font.weight: Font.DemiBold
-				}
-			}
-		}
-		Meter {
-			visible: root.hasBattery
-			Layout.bottomMargin: Theme.spacingSmall
-			fraction: root.hasBattery ? root.battery.percentage : 0
-			barColor: root.batteryLow ? Theme.urgent : (root.charging ? Theme.success : Theme.accent)
 		}
 
 		// ── Brightness ──

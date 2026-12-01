@@ -23,6 +23,7 @@ Singleton {
 		{ name: "toggle-network", description: "Toggle the network popup" },
 		{ name: "toggle-media", description: "Toggle the media popup" },
 		{ name: "toggle-calendar", description: "Toggle the calendar popup" },
+		{ name: "toggle-battery", description: "Toggle the battery / power profile popup" },
 		{ name: "toggle-system", description: "Toggle the system popup" },
 		{ name: "toggle-power", description: "Toggle the power menu" },
 		{ name: "toggle-wallpaper", description: "Toggle the wallpaper theme chooser" },
