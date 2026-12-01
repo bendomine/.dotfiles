@@ -37,7 +37,7 @@ StatusBox {
 	readonly property var profiles: [
 		{ profile: PowerProfile.PowerSaver, icon: "󰌪", text: "Power saver", subtext: "Slower CPU, longer battery life" },
 		{ profile: PowerProfile.Balanced, icon: "󰗑", text: "Balanced", subtext: "Default" },
-		{ profile: PowerProfile.Performance, icon: "󰓅", text: "Performance", subtext: "Full CPU speed, more heat and power draw" }
+		{ profile: PowerProfile.Performance, icon: "󰓅", text: "Performance", subtext: "Fastest CPU, more heat and power draw" }
 	]
 	readonly property var currentProfile: profiles.find(p => p.profile === PowerProfiles.profile) ?? profiles[1]
 
