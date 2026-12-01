@@ -115,9 +115,9 @@ in
     btop
     (texliveBasic.withPackages (
       ps: with ps; [
-	dvisvgm dvipng
+	dvisvgm dvipng preview
 	wrapfig amsmath ulem hyperref capt-of
-	physics ec cm-super xcolor
+	physics ec cm-super xcolor mylatexformat
       ]
     ))
     rofi
@@ -138,6 +138,9 @@ in
       ];
     })
     R
+    jdt-language-server
+    racket
+    poppler-utils
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
