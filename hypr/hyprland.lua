@@ -334,7 +334,7 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("emacsclient -c"), { description = "A
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("emacs"), { description = "Apps: Emacs (new instance)" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Toggle floating" })
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu), { description = "Apps: App launcher" })
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Windows: Toggle pseudo-tiling" })
+-- hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Windows: Toggle pseudo-tiling" })
 hl.bind(mainMod .. " + I", hl.dsp.layout("togglesplit"), { description = "Layout: Toggle split direction" })    -- dwindle only
 hl.bind(mainMod .. " + O", hl.dsp.layout("movetoroot active"), { description = "Layout: Move window to root" })
 hl.bind(mainMod .. " + U", hl.dsp.layout("swapsplit"), { description = "Layout: Swap split" })
@@ -410,8 +410,9 @@ hl.bind(mainMod .. " + N", hl.dsp.global("quickshell:toggle-network"), { descrip
 hl.bind(mainMod .. " + G", hl.dsp.global("quickshell:toggle-media"), { description = "Shell: Media player" })
 hl.bind(mainMod .. " + Y", hl.dsp.global("quickshell:toggle-calendar"), { description = "Shell: Calendar" })
 hl.bind(mainMod .. " + Z", hl.dsp.global("quickshell:toggle-system"), { description = "Shell: System" })
+hl.bind(mainMod .. " + P", hl.dsp.global("quickshell:toggle-battery"), { description = "Shell: Battery" })
 hl.bind(mainMod .. " + X", hl.dsp.global("quickshell:toggle-power"), { description = "Shell: Power menu" })
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.global("quickshell:toggle-bar"), { description = "Shell: Toggle bar" })
+hl.bind(mainMod .. " + MINUS", hl.dsp.global("quickshell:toggle-bar"), { description = "Shell: Toggle bar" })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.global("quickshell:toggle-wallpaper"), { description = "Shell: New wallpaper" })
 
 
