@@ -40,7 +40,15 @@ Item {
 		easing.type: Easing.OutCubic
 	}
 
-	// Clicking anywhere returns focus to the password field.
+	// Keyboard input always goes to the password field. Its own focus request runs
+	// at construction, before the compositor has activated the surface (Quickshell
+	// builds lock surfaces before taking the lock), so it can miss: focus the field
+	// again whenever the window is activated, and on any click.
+	Window.onActiveChanged: {
+		if (Window.active)
+			input.forceActiveFocus();
+	}
+
 	MouseArea {
 		anchors.fill: parent
 		onPressed: input.forceActiveFocus()
