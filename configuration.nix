@@ -197,6 +197,14 @@ in {
   # VPN
   services.tailscale.enable = true;
 
+  # Name-service cache (nsncd): every glibc user, group and host lookup goes
+  # through one pool of workers (default 8). While MagicDNS is unreachable
+  # (around suspend/resume and network changes), apps' host lookups hold
+  # workers for seconds each; user lookups queue behind them (each lock-screen
+  # unlock stalled ~5 s twice), and after NSNCD_HANDOFF_TIMEOUT nsncd restarts.
+  # Enough workers that user lookups always find a free one.
+  systemd.services.nscd.environment.NSNCD_WORKER_COUNT = "64";
+
   # Keyboard rgb
 
   # color-schemes: Breeze schemes the wallpaper script copies into kdeglobals.

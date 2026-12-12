@@ -40,18 +40,24 @@ Item {
 		easing.type: Easing.OutCubic
 	}
 
-	// Keyboard input always goes to the password field. Its own focus request runs
-	// at construction, before the compositor has activated the surface (Quickshell
-	// builds lock surfaces before taking the lock), so it can miss: focus the field
-	// again whenever the window is activated, and on any click.
-	Window.onActiveChanged: {
-		if (Window.active)
-			input.forceActiveFocus();
-	}
+	// Keyboard input always goes to the password field, without a click. The
+	// field's own focus request runs at construction, before the compositor has
+	// activated the surface (Quickshell builds lock surfaces before taking the
+	// lock), and the field loses focus whenever the window is deactivated. Qt does
+	// not always reactivate it: after suspend/resume (or a VT switch) the keyboard
+	// is re-added and Hyprland sends it to this surface again, but Qt keeps the
+	// window inactive, so keys arrive with no focused item and are dropped. Active
+	// focus does not need an active window, so take it back whenever it is lost or
+	// the window is activated.
+	Window.onActiveChanged: refocus.restart()
 
-	MouseArea {
-		anchors.fill: parent
-		onPressed: input.forceActiveFocus()
+	Timer {
+		id: refocus
+		interval: 0
+		onTriggered: {
+			if (!input.activeFocus)
+				input.forceActiveFocus();
+		}
 	}
 
 	// ── Background ───────────────────────────────────────────────────
@@ -333,6 +339,11 @@ Item {
 								selectedTextColor: Theme.onAccent
 								inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
 								Component.onCompleted: forceActiveFocus()
+								// Deferred: forcing focus from inside a focus change is reentrant.
+								onActiveFocusChanged: {
+									if (!activeFocus)
+										refocus.restart();
+								}
 
 								onTextEdited: root.auth.password = text
 
