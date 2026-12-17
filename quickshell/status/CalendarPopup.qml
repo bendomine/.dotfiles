@@ -18,21 +18,28 @@ BarPopup {
 	navColumns: 7
 
 	readonly property int weekStart: 1 // first column: 1 = Monday (0 = Sunday)
-	readonly property var today: new Date(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate())
-	property int year: today.getFullYear()
-	property int month: today.getMonth() // 0-based
+	// Calendar days are UTC-midnight Dates (read with getUTC*): local-midnight
+	// instants cached in bindings shift by a day when the system time zone
+	// changes while the shell runs, which put the cursor one cell off.
+	readonly property var today: day(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate())
+	property int year: today.getUTCFullYear()
+	property int month: today.getUTCMonth() // 0-based
 	property var cursor: null // Date of the keyboard cursor
 
 	// First date shown: the week start strictly before the 1st, so the grid always
 	// has days of the neighbouring months on both ends (6 weeks = 42 cells).
 	readonly property var gridStart: {
-		const first = new Date(year, month, 1);
-		const offset = (first.getDay() - weekStart + 7) % 7 || 7;
-		return new Date(year, month, 1 - offset);
+		const first = day(year, month, 1);
+		const offset = (first.getUTCDay() - weekStart + 7) % 7 || 7;
+		return day(year, month, 1 - offset);
+	}
+
+	function day(y, m, d) {
+		return new Date(Date.UTC(y, m, d));
 	}
 
 	function cellDate(i) {
-		return new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+		return day(gridStart.getUTCFullYear(), gridStart.getUTCMonth(), gridStart.getUTCDate() + i);
 	}
 
 	function cellIndex(date) {
@@ -40,16 +47,16 @@ BarPopup {
 	}
 
 	function sameDay(a, b) {
-		return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+		return a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth() && a.getUTCDate() === b.getUTCDate();
 	}
 
 	// Put the cursor on `date`, switching month if needed.
 	function moveCursorTo(date) {
-		const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+		const target = day(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 		cursor = target;
-		if (target.getFullYear() !== year || target.getMonth() !== month) {
-			year = target.getFullYear();
-			month = target.getMonth();
+		if (target.getUTCFullYear() !== year || target.getUTCMonth() !== month) {
+			year = target.getUTCFullYear();
+			month = target.getUTCMonth();
 		}
 		const cell = cells.itemAt(cellIndex(target));
 		if (cell && focusItem !== cell) {
@@ -65,9 +72,9 @@ BarPopup {
 
 	function shiftMonth(delta) {
 		const c = cursor ?? today;
-		const first = new Date(c.getFullYear(), c.getMonth() + delta, 1);
-		const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-		moveCursorTo(new Date(first.getFullYear(), first.getMonth(), Math.min(c.getDate(), days)));
+		const first = day(c.getUTCFullYear(), c.getUTCMonth() + delta, 1);
+		const days = day(first.getUTCFullYear(), first.getUTCMonth() + 1, 0).getUTCDate();
+		moveCursorTo(day(first.getUTCFullYear(), first.getUTCMonth(), Math.min(c.getUTCDate(), days)));
 	}
 
 	QtObject {
@@ -106,9 +113,9 @@ BarPopup {
 				step = delta > 0 ? -7 : 7; // wrapped vertically
 			else
 				step = delta > 0 ? -1 : 1; // wrapped horizontally
-			target = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + step);
+			target = day(cursor.getUTCFullYear(), cursor.getUTCMonth(), cursor.getUTCDate() + step);
 		}
-		if (sameDay(target, to.date) && to.date.getMonth() === month)
+		if (sameDay(target, to.date) && to.date.getUTCMonth() === month)
 			cursor = target;
 		else
 			Qt.callLater(() => popup.moveCursorTo(target)); // not from inside setFocusItem()
@@ -214,7 +221,7 @@ BarPopup {
 			compact: true
 			Layout.fillWidth: false
 			Layout.preferredWidth: 36
-			visible: popup.year !== popup.today.getFullYear() || popup.month !== popup.today.getMonth()
+			visible: popup.year !== popup.today.getUTCFullYear() || popup.month !== popup.today.getUTCMonth()
 			icon: "󰃶"
 			onActivated: popup.goToday()
 		}
@@ -259,7 +266,7 @@ BarPopup {
 				required property int index
 				readonly property int cellIndex: index
 				readonly property var date: popup.cellDate(index)
-				readonly property bool inMonth: date.getMonth() === popup.month
+				readonly property bool inMonth: date.getUTCMonth() === popup.month
 				readonly property bool isToday: popup.sameDay(date, popup.today)
 				property bool navigable: true
 				property bool keyFocused: false
@@ -278,7 +285,7 @@ BarPopup {
 
 				StyledText {
 					anchors.centerIn: parent
-					text: cell.date.getDate()
+					text: cell.date.getUTCDate()
 					font.weight: cell.isToday || cell.keyFocused ? Font.Bold : Font.Normal
 					color: cell.isToday ? Theme.onAccent : (cell.inMonth ? Theme.foreground : Theme.alpha(Theme.foregroundMuted, 0.55))
 				}
