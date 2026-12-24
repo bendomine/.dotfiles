@@ -79,6 +79,10 @@ StatusBox {
 					readonly property bool hovered: mouse.containsMouse
 					property bool navigable: true
 					property bool keyFocused: false
+					// True while keyFocused came from mouse hover; the accent border is
+					// only shown for real keyboard navigation (same as MenuRow).
+					property bool mouseFocused: false
+					onKeyFocusedChanged: if (!keyFocused) mouseFocused = false
 
 					function activate() {
 						if (modelData.onlyMenu || root.menuIds.includes(modelData.id))
@@ -94,7 +98,7 @@ StatusBox {
 					implicitHeight: root.cellSize
 					radius: Theme.radiusSmall
 					color: keyFocused || hovered ? Theme.surfaceVariant : Theme.alpha(Theme.surfaceVariant, 0)
-					border.width: keyFocused ? 1 : 0
+					border.width: keyFocused && !mouseFocused ? 1 : 0
 					border.color: Theme.accent
 					Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
@@ -105,9 +109,10 @@ StatusBox {
 						cursorShape: Qt.PointingHandCursor
 						acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 						onContainsMouseChanged: {
-							if (containsMouse)
+							if (containsMouse) {
 								popup.setFocusItem(cell);
-							else if (popup.focusItem === cell)
+								cell.mouseFocused = cell.keyFocused;
+							} else if (popup.focusItem === cell)
 								popup.setFocusItem(null);
 						}
 						onClicked: event => {

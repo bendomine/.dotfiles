@@ -125,7 +125,9 @@ StatusBox {
 				text: confirming ? "Press again to confirm" : modelData.text
 				textColor: confirming ? Theme.urgent : Theme.foreground
 				iconColor: confirming || (modelData.confirm && highlighted) ? Theme.urgent : (highlighted ? Theme.foreground : Theme.foregroundMuted)
-				color: confirming ? Theme.alpha(Theme.urgent, 0.14) : (highlighted ? Theme.surfaceVariant : "transparent")
+				// Fade from alpha 0 of the same hue; "transparent" is transparent black
+				// and flashes dark mid-animation.
+				color: confirming ? Theme.alpha(Theme.urgent, 0.14) : Theme.alpha(Theme.surfaceVariant, highlighted ? 1 : 0)
 				onActivated: root.trigger(modelData)
 
 				KeyHint {
