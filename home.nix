@@ -1,10 +1,6 @@
 { config, pkgs, inputs, ... }:
 
 let
-  # antigravityFlake = builtins.getFlake "github:jacopone/antigravity-nix";
-  # antigravityPkg = antigravityFlake.packages.${pkgs.system};
-  # antigravityPkg = inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system};
-
   # hyprlandPluginsFlake = builtins.getFlake "github:hyprwm/hyprland-plugins";
   # hyprlandPkg = hyprlandPluginsFlake.inputs.hyprland.packages.${pkgs.system}.hyprland;
   # hyprbarsPkg = hyprlandPluginsFlake.packages.${pkgs.system}.hyprbars;
