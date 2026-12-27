@@ -57,7 +57,7 @@ in {
   services.avahi = {
     enable = true;
     nssmdns4 = true;
-    openFirewall = true;
+    openFirewall = false;
   };
 
   # Experimental cli
@@ -218,7 +218,12 @@ in {
     isNormalUser = true;
     description = "Ben Domine";
     extraGroups = [ "networkManager" "wheel" "dialout" "input" ]; # Enable ‘sudo’ for the user.
-    initialPassword = "password";
+    # Phone (iOS Shortcuts "Run Script over SSH"). Paste the key Shortcuts
+    # shares into ssh/phone.pub and `git add` it (flakes ignore untracked files).
+    # from= limits the key to Tailscale addresses.
+    openssh.authorizedKeys.keys = [
+      ''from="100.64.0.0/10,fd7a:115c:a1e0::/48" ${trim (builtins.readFile ./ssh/phone.pub)}''
+    ];
     shell = pkgs.zsh;
   };
 
@@ -271,7 +276,17 @@ in {
   # List services that you want to enable:
 
   # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+  # SSH is reachable only over Tailscale.
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 
   # Allow power management
   services.upower.enable = true;
